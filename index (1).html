@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistem Pembukuan Simpel untuk UMKM — Catat Keuangan Tanpa Ribet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy:#0E2A38;
+    --navy-2:#123244;
+    --navy-3:#0A1F29;
+    --teal:#1C7A72;
+    --teal-dark:#125A54;
+    --teal-tint:#E8F3F1;
+    --gold:#E0A93A;
+    --gold-dark:#C68A1F;
+    --cream:#FBF8F2;
+    --cream-2:#F2EDE0;
+    --ink:#16232B;
+    --ink-soft:#54646D;
+    --red:#B5432E;
+    --red-tint:#F8E9E5;
+    --green:#2E7D5B;
+    --green-tint:#E7F2EC;
+    --line:#E1DACB;
+    --line-dark:rgba(255,255,255,0.14);
+    --radius:14px;
+    --radius-sm:8px;
+    --shadow-card: 0 10px 30px -12px rgba(14,42,56,0.18);
+    --font-display:'Sora', sans-serif;
+    --font-body:'Plus Jakarta Sans', sans-serif;
+    --font-mono:'JetBrains Mono', monospace;
+  }
+
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    background:var(--cream);
+    color:var(--ink);
+    font-family:var(--font-body);
+    line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+  }
+  img,svg{display:block;max-width:100%;}
+  a{color:inherit;}
+  ul{margin:0;padding:0;list-style:none;}
+  h1,h2,h3{font-family:var(--font-display);margin:0;color:var(--navy);line-height:1.15;}
+  p{margin:0;}
+  .mono{font-family:var(--font-mono);font-feature-settings:"tnum";}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 24px;}
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:var(--font-mono);
+    font-size:0.78rem;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--teal-dark);
+    font-weight:600;
+  }
+  .eyebrow::before{
+    content:"";
+    width:18px;height:2px;
+    background:var(--gold);
+    display:inline-block;
+  }
+  section{padding:88px 0;}
+  .section-head{max-width:640px;margin-bottom:48px;}
+  .section-head h2{font-size:clamp(1.7rem, 2.6vw + 1rem, 2.5rem);margin-top:14px;}
+  .section-head p.lead{margin-top:16px;color:var(--ink-soft);font-size:1.05rem;}
+
+  /* buttons */
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:10px;
+    padding:16px 30px;
+    border-radius:var(--radius-sm);
+    font-family:var(--font-body);
+    font-weight:700;
+    font-size:1rem;
+    text-decoration:none;
+    cursor:pointer;
+    border:none;
+    transition:transform .15s ease, box-shadow .15s ease, background .15s ease;
+  }
+  .btn-gold{
+    background:var(--gold);
+    color:var(--navy-3);
+    box-shadow:0 10px 24px -8px rgba(224,169,58,0.55);
+  }
+  .btn-gold:hover{background:var(--gold-dark);transform:translateY(-2px);}
+  .btn-outline{
+    background:transparent;
+    border:1.5px solid var(--line-dark);
+    color:#fff;
+  }
+  .btn-outline:hover{border-color:#fff;}
+  .btn-block{width:100%;}
+
+  /* ===== HERO ===== */
+  .hero{
+    position:relative;
+    background:linear-gradient(160deg, var(--navy-3) 0%, var(--navy) 55%, var(--teal-dark) 130%);
+    color:#fff;
+    padding:64px 0 96px;
+    overflow:hidden;
+  }
+  .hero::before{
+    content:"";
+    position:absolute;inset:0;
+    background-image:repeating-linear-gradient(to bottom, transparent 0 38px, rgba(255,255,255,0.045) 38px 39px);
+    pointer-events:none;
+  }
+  .hero-inner{
+    position:relative;z-index:1;
+    display:grid;
+    grid-template-columns:1.15fr 0.85fr;
+    gap:56px;
+    align-items:center;
+  }
+  .hero-eyebrow{color:var(--gold);font-family:var(--font-mono);font-size:0.8rem;letter-spacing:0.16em;text-transform:uppercase;font-weight:600;}
+  .hero h1{
+    color:#fff;
+    font-size:clamp(2.1rem, 3.4vw + 1rem, 3.4rem);
+    margin-top:16px;
+    font-weight:800;
+  }
+  .hero h1 em{color:var(--gold);font-style:normal;}
+  .hero .sub{
+    margin-top:20px;
+    font-size:1.12rem;
+    color:rgba(255,255,255,0.82);
+    max-width:520px;
+  }
+  .price-row{
+    margin-top:32px;
+    display:flex;
+    align-items:baseline;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+  .price-old{
+    font-family:var(--font-mono);
+    color:rgba(255,255,255,0.5);
+    text-decoration:line-through;
+    font-size:1.1rem;
+  }
+  .price-new{
+    font-family:var(--font-mono);
+    color:var(--gold);
+    font-size:2.1rem;
+    font-weight:700;
+  }
+  .price-badge{
+    font-family:var(--font-mono);
+    font-size:0.72rem;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    background:rgba(224,169,58,0.16);
+    color:var(--gold);
+    border:1px solid rgba(224,169,58,0.4);
+    padding:4px 10px;
+    border-radius:100px;
+  }
+  .hero-cta{margin-top:28px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;}
+  .hero-note{
+    margin-top:14px;
+    font-size:0.85rem;
+    color:rgba(255,255,255,0.55);
+    font-family:var(--font-mono);
+  }
+  .stat-strip{
+    margin-top:48px;
+    display:flex;
+    gap:36px;
+    flex-wrap:wrap;
+    border-top:1px solid var(--line-dark);
+    padding-top:28px;
+  }
+  .stat-item .num{font-family:var(--font-mono);font-size:1.5rem;font-weight:700;color:#fff;}
+  .stat-item .label{font-size:0.82rem;color:rgba(255,255,255,0.6);margin-top:2px;}
+
+  /* ledger mock card */
+  .ledger-card{
+    background:#fff;
+    border-radius:var(--radius);
+    box-shadow:0 30px 60px -20px rgba(0,0,0,0.45);
+    padding:22px 22px 18px;
+    transform:rotate(1.4deg);
+    color:var(--ink);
+    position:relative;
+  }
+  .ledger-card::after{
+    content:"Otomatis ✓";
+    position:absolute;
+    top:-14px;right:18px;
+    background:var(--green);
+    color:#fff;
+    font-family:var(--font-mono);
+    font-size:0.72rem;
+    padding:5px 12px;
+    border-radius:100px;
+    transform:rotate(-1.4deg);
+    box-shadow:0 6px 14px -4px rgba(46,125,91,0.5);
+  }
+  .ledger-card .lc-title{
+    font-family:var(--font-mono);
+    font-size:0.78rem;
+    color:var(--ink-soft);
+    letter-spacing:0.04em;
+    text-transform:uppercase;
+    border-bottom:1px dashed var(--line);
+    padding-bottom:10px;
+    margin-bottom:10px;
+  }
+  .lc-row{
+    display:grid;
+    grid-template-columns:1.2fr 1fr auto;
+    gap:8px;
+    padding:7px 0;
+    font-size:0.85rem;
+    border-bottom:1px solid #F1EDE2;
+    align-items:center;
+  }
+  .lc-row:last-of-type{border-bottom:none;}
+  .lc-row .cat{
+    font-size:0.68rem;
+    background:var(--teal-tint);
+    color:var(--teal-dark);
+    padding:2px 7px;
+    border-radius:100px;
+    justify-self:start;
+    font-family:var(--font-mono);
+  }
+  .lc-row .amt{font-family:var(--font-mono);text-align:right;font-weight:600;}
+  .amt.pos{color:var(--green);}
+  .amt.neg{color:var(--red);}
+  .lc-total{
+    display:flex;justify-content:space-between;align-items:center;
+    margin-top:12px;padding-top:12px;border-top:2px solid var(--navy);
+  }
+  .lc-total .lbl{font-weight:700;font-size:0.9rem;color:var(--navy);}
+  .lc-total .val{font-family:var(--font-mono);font-weight:700;font-size:1.25rem;color:var(--teal-dark);}
+
+  /* ===== PROBLEM ===== */
+  .problem{background:var(--cream);}
+  .problem-grid{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start;}
+  .problem-copy p{color:var(--ink-soft);font-size:1.05rem;margin-bottom:16px;}
+  .symptom-list{display:flex;flex-direction:column;gap:14px;}
+  .symptom{
+    display:flex;gap:14px;align-items:flex-start;
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:var(--radius-sm);
+    padding:16px 18px;
+  }
+  .symptom .ico{
+    flex:0 0 auto;width:34px;height:34px;border-radius:9px;
+    background:var(--red-tint);color:var(--red);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .symptom p{font-size:0.96rem;color:var(--ink);font-weight:500;}
+  .bridge-line{
+    margin-top:28px;
+    font-size:1.05rem;
+    font-weight:600;
+    color:var(--navy);
+    border-left:3px solid var(--gold);
+    padding-left:16px;
+  }
+
+  /* ===== CALCULATOR (signature) ===== */
+  .calc-section{
+    background:
+      linear-gradient(180deg, var(--cream-2), var(--cream-2)),
+      repeating-linear-gradient(0deg, transparent 0 27px, rgba(28,122,114,0.06) 27px 28px),
+      repeating-linear-gradient(90deg, transparent 0 27px, rgba(28,122,114,0.06) 27px 28px);
+  }
+  .calc-box{
+    background:#fff;
+    border-radius:var(--radius);
+    box-shadow:var(--shadow-card);
+    padding:36px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:40px;
+  }
+  .calc-inputs h3{font-size:1.05rem;margin-bottom:4px;}
+  .calc-hint{font-size:0.85rem;color:var(--ink-soft);margin-bottom:20px;}
+  .field{margin-bottom:16px;}
+  .field label{
+    display:block;font-size:0.82rem;font-weight:600;color:var(--navy);
+    margin-bottom:6px;
+  }
+  .field .input-wrap{
+    display:flex;align-items:center;
+    border:1.5px solid var(--line);
+    border-radius:var(--radius-sm);
+    overflow:hidden;
+    background:var(--cream);
+  }
+  .field .input-wrap:focus-within{border-color:var(--teal);}
+  .field .prefix{
+    padding:0 12px;
+    font-family:var(--font-mono);
+    color:var(--ink-soft);
+    font-size:0.9rem;
+    border-right:1px solid var(--line);
+    align-self:stretch;
+    display:flex;align-items:center;
+  }
+  .field input{
+    flex:1;
+    border:none;background:transparent;
+    padding:12px 12px;
+    font-family:var(--font-mono);
+    font-size:1rem;
+    color:var(--ink);
+    outline:none;
+    width:100%;
+    min-width:0;
+  }
+  .field .field-note{font-size:0.75rem;color:var(--ink-soft);margin-top:5px;}
+
+  .calc-result{
+    background:var(--navy);
+    border-radius:var(--radius);
+    padding:26px 28px;
+    color:#fff;
+    display:flex;
+    flex-direction:column;
+  }
+  .result-row{
+    display:flex;justify-content:space-between;align-items:baseline;
+    padding:10px 0;
+    border-bottom:1px solid var(--line-dark);
+  }
+  .result-row:last-of-type{border-bottom:none;}
+  .result-row .rl{font-size:0.88rem;color:rgba(255,255,255,0.65);}
+  .result-row .rv{font-family:var(--font-mono);font-size:1.15rem;font-weight:700;}
+  .result-row.main .rv{font-size:1.7rem;color:var(--gold);}
+  .status-badge{
+    margin-top:16px;
+    padding:12px 16px;
+    border-radius:var(--radius-sm);
+    font-weight:700;
+    font-size:0.92rem;
+    text-align:center;
+    transition:background .2s ease, color .2s ease;
+  }
+  .calc-footnote{
+    margin-top:20px;
+    font-size:0.88rem;
+    color:var(--ink-soft);
+    text-align:center;
+  }
+  .calc-footnote strong{color:var(--navy);}
+
+  /* ===== WHAT'S INSIDE ===== */
+  .inside-grid{
+    display:grid;
+    grid-template-columns:repeat(4, 1fr);
+    gap:20px;
+  }
+  .inside-card{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:22px 20px;
+    transition:transform .18s ease, box-shadow .18s ease;
+  }
+  .inside-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-card);}
+  .inside-ico{
+    width:42px;height:42px;border-radius:10px;
+    background:var(--teal-tint);
+    color:var(--teal-dark);
+    display:flex;align-items:center;justify-content:center;
+    margin-bottom:14px;
+  }
+  .inside-card h3{font-size:1rem;margin-bottom:6px;}
+  .inside-card p{font-size:0.88rem;color:var(--ink-soft);}
+  .inside-card .tag{
+    display:inline-block;margin-top:10px;
+    font-family:var(--font-mono);font-size:0.68rem;
+    color:var(--gold-dark);
+    background:#FCF3E2;
+    padding:2px 8px;border-radius:100px;
+  }
+
+  /* ===== ROADMAP ===== */
+  .roadmap{background:var(--cream-2);}
+  .road-list{
+    display:flex;flex-direction:column;
+    border-left:2px solid var(--line);
+    margin-left:22px;
+  }
+  .road-item{
+    position:relative;
+    padding:0 0 40px 40px;
+  }
+  .road-item:last-child{padding-bottom:0;}
+  .road-num{
+    position:absolute;left:-23px;top:0;
+    width:44px;height:44px;border-radius:50%;
+    background:var(--navy);color:var(--gold);
+    font-family:var(--font-mono);font-weight:700;
+    display:flex;align-items:center;justify-content:center;
+    font-size:0.95rem;
+    border:4px solid var(--cream-2);
+  }
+  .road-item h3{font-size:1.08rem;}
+  .road-item .road-meta{
+    font-family:var(--font-mono);font-size:0.78rem;
+    color:var(--teal-dark);margin-top:2px;
+  }
+  .road-item p{color:var(--ink-soft);margin-top:8px;font-size:0.94rem;max-width:560px;}
+  .road-item .road-template{
+    display:inline-flex;align-items:center;gap:6px;
+    margin-top:10px;
+    font-family:var(--font-mono);font-size:0.78rem;
+    color:var(--navy);background:#fff;
+    border:1px solid var(--line);
+    padding:5px 12px;border-radius:100px;
+  }
+  .roadmap-total{
+    margin-top:16px;margin-left:62px;
+    font-size:0.92rem;color:var(--ink-soft);
+  }
+
+  /* ===== CASE STUDIES ===== */
+  .case-note{
+    font-size:0.86rem;color:var(--ink-soft);font-style:italic;margin-top:10px;
+  }
+  .case-grid{
+    display:grid;grid-template-columns:repeat(2, 1fr);gap:22px;
+  }
+  .case-card{
+    background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+    padding:24px 24px 22px;
+  }
+  .case-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:14px;}
+  .case-head h3{font-size:1.02rem;}
+  .case-head .loc{font-size:0.82rem;color:var(--ink-soft);margin-top:2px;}
+  .case-omzet{
+    font-family:var(--font-mono);font-size:0.78rem;
+    background:var(--teal-tint);color:var(--teal-dark);
+    padding:4px 10px;border-radius:100px;white-space:nowrap;
+  }
+  .case-body p{font-size:0.92rem;color:var(--ink-soft);margin-bottom:12px;}
+  .case-result{
+    display:flex;gap:18px;flex-wrap:wrap;
+    border-top:1px dashed var(--line);
+    padding-top:12px;
+  }
+  .case-result .cr-item .cr-num{
+    font-family:var(--font-mono);font-weight:700;color:var(--green);font-size:1.05rem;
+  }
+  .case-result .cr-item .cr-lbl{font-size:0.74rem;color:var(--ink-soft);}
+
+  /* ===== PRICING ===== */
+  .pricing{
+    background:linear-gradient(160deg, var(--navy-3), var(--navy) 60%, var(--teal-dark) 140%);
+    color:#fff;
+  }
+  .pricing .section-head p.lead{color:rgba(255,255,255,0.72);}
+  .price-card{
+    max-width:480px;margin:0 auto;
+    background:#fff;
+    color:var(--ink);
+    border-radius:var(--radius);
+    padding:36px 32px;
+    box-shadow:0 30px 70px -20px rgba(0,0,0,0.5);
+    text-align:center;
+  }
+  .price-card .pc-eyebrow{
+    font-family:var(--font-mono);font-size:0.78rem;letter-spacing:0.1em;
+    text-transform:uppercase;color:var(--teal-dark);font-weight:700;
+  }
+  .price-card .pc-old{
+    font-family:var(--font-mono);text-decoration:line-through;
+    color:var(--ink-soft);margin-top:10px;font-size:1.1rem;
+  }
+  .price-card .pc-new{
+    font-family:var(--font-mono);font-size:2.6rem;font-weight:800;color:var(--navy);
+    margin-top:2px;
+  }
+  .price-card .pc-list{
+    text-align:left;margin:26px 0;display:flex;flex-direction:column;gap:10px;
+  }
+  .price-card .pc-list li{
+    display:flex;gap:10px;align-items:flex-start;font-size:0.92rem;color:var(--ink);
+  }
+  .price-card .pc-list li .chk{color:var(--green);flex:0 0 auto;margin-top:2px;}
+  .price-card .pc-note{
+    margin-top:16px;font-size:0.8rem;color:var(--ink-soft);
+  }
+
+  /* ===== FAQ ===== */
+  .faq-list{display:flex;flex-direction:column;gap:12px;max-width:760px;}
+  .faq-item{
+    border:1px solid var(--line);
+    border-radius:var(--radius-sm);
+    background:#fff;
+    overflow:hidden;
+  }
+  .faq-q{
+    width:100%;text-align:left;
+    background:none;border:none;cursor:pointer;
+    padding:18px 20px;
+    display:flex;justify-content:space-between;align-items:center;gap:16px;
+    font-family:var(--font-body);font-weight:600;font-size:0.98rem;color:var(--navy);
+  }
+  .faq-q .plus{
+    flex:0 0 auto;width:22px;height:22px;position:relative;
+    transition:transform .2s ease;
+  }
+  .faq-q .plus::before, .faq-q .plus::after{
+    content:"";position:absolute;background:var(--teal-dark);
+  }
+  .faq-q .plus::before{left:4px;right:4px;top:50%;height:2px;transform:translateY(-50%);}
+  .faq-q .plus::after{top:4px;bottom:4px;left:50%;width:2px;transform:translateX(-50%);transition:opacity .2s ease;}
+  .faq-item.open .plus::after{opacity:0;}
+  .faq-a{
+    max-height:0;overflow:hidden;
+    transition:max-height .25s ease;
+  }
+  .faq-a-inner{padding:0 20px 18px;color:var(--ink-soft);font-size:0.92rem;}
+
+  /* ===== FINAL CTA ===== */
+  .final-cta{
+    text-align:center;
+    background:var(--cream-2);
+  }
+  .final-cta h2{font-size:clamp(1.6rem, 2.4vw + 1rem, 2.3rem);max-width:640px;margin:14px auto 0;}
+  .final-cta .sub{margin:16px auto 0;color:var(--ink-soft);max-width:520px;font-size:1.02rem;}
+  .final-cta .btn{margin-top:28px;}
+  .final-cta .fc-price{margin-top:14px;font-family:var(--font-mono);font-size:0.88rem;color:var(--ink-soft);}
+
+  /* ===== FOOTER ===== */
+  footer.site-footer{
+    background:var(--navy-3);color:rgba(255,255,255,0.6);
+    padding:36px 0;text-align:center;font-size:0.85rem;
+  }
+  footer.site-footer strong{color:#fff;}
+  footer.site-footer .fcopy{margin-top:6px;font-family:var(--font-mono);font-size:0.76rem;}
+
+  /* ===== STICKY MOBILE BAR ===== */
+  .sticky-bar{
+    position:fixed;left:0;right:0;bottom:0;z-index:50;
+    background:var(--navy);
+    border-top:1px solid var(--line-dark);
+    padding:12px 18px;
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    transform:translateY(120%);
+    transition:transform .3s ease;
+    box-shadow:0 -10px 30px rgba(0,0,0,0.25);
+  }
+  .sticky-bar.show{transform:translateY(0);}
+  .sticky-bar .sb-price{color:#fff;font-family:var(--font-mono);font-size:0.95rem;}
+  .sticky-bar .sb-price .old{color:rgba(255,255,255,0.45);text-decoration:line-through;font-size:0.8rem;margin-right:6px;}
+  .sticky-bar .btn{padding:11px 20px;font-size:0.9rem;white-space:nowrap;}
+  @media (min-width: 860px){
+    .sticky-bar{display:none;}
+  }
+
+  /* reveal */
+  .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease, transform .6s ease;}
+  .reveal.is-visible{opacity:1;transform:translateY(0);}
+  @media (prefers-reduced-motion: reduce){
+    .reveal{opacity:1;transform:none;transition:none;}
+    html{scroll-behavior:auto;}
+  }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 920px){
+    .hero-inner{grid-template-columns:1fr;}
+    .ledger-card{max-width:420px;margin:0 auto;transform:rotate(0);}
+    .problem-grid{grid-template-columns:1fr;}
+    .calc-box{grid-template-columns:1fr;}
+    .inside-grid{grid-template-columns:repeat(2,1fr);}
+    .case-grid{grid-template-columns:1fr;}
+  }
+  @media (max-width: 560px){
+    section{padding:60px 0;}
+    .wrap{padding:0 18px;}
+    .inside-grid{grid-template-columns:1fr;}
+    .price-row{flex-direction:column;align-items:flex-start;gap:6px;}
+    .stat-strip{gap:22px;}
+    .road-list{margin-left:14px;}
+    .road-num{width:38px;height:38px;font-size:0.82rem;left:-19px;}
+    .road-item{padding-left:32px;}
+    .roadmap-total{margin-left:34px;}
+  }
+</style>
+</head>
+<body>
+
+<!-- ========== HERO ========== -->
+<header class="hero">
+  <div class="wrap hero-inner">
+    <div>
+      <div class="hero-eyebrow">Sistem Pembukuan Simpel untuk UMKM</div>
+      <h1>Tahu Untung-Rugi Tokomu, <em>Tanpa Harus Jago Akuntansi.</em></h1>
+      <p class="sub">Ebook 6 modul + 5 template Excel otomatis yang bantu kamu catat keuangan bisnis cuma 10 menit sehari — mulai hari ini, dari omzet berapa pun.</p>
+
+      <div class="price-row">
+        <span class="price-old mono">Rp99.000</span>
+        <span class="price-new mono">Rp79.000</span>
+        <span class="price-badge">Harga Promo</span>
+      </div>
+
+      <div class="hero-cta">
+        <a class="btn btn-gold" href="https://lynk.id/gilanganarq" target="_blank" rel="noopener">Pesan Sekarang — Rp79.000</a>
+        <a class="btn btn-outline" href="#isi-paket">Lihat isi paketnya ↓</a>
+      </div>
+      <div class="hero-note">Pembayaran &amp; pengiriman file lewat Lynk.id</div>
+
+      <div class="stat-strip">
+        <div class="stat-item"><div class="num mono">6</div><div class="label">Modul Pembelajaran</div></div>
+        <div class="stat-item"><div class="num mono">5</div><div class="label">Template Excel Otomatis</div></div>
+        <div class="stat-item"><div class="num mono">10</div><div class="label">Menit / Hari</div></div>
+      </div>
+    </div>
+
+    <div class="ledger-card">
+      <div class="lc-title">Laporan Arus Kas — Contoh</div>
+      <div class="lc-row"><span>Penjualan Hari Ini</span><span class="cat">Penjualan</span><span class="amt pos mono">+850.000</span></div>
+      <div class="lc-row"><span>Beli Bahan Baku</span><span class="cat">HPP</span><span class="amt neg mono">-200.000</span></div>
+      <div class="lc-row"><span>Gas &amp; Listrik</span><span class="cat">Operasional</span><span class="amt neg mono">-50.000</span></div>
+      <div class="lc-row"><span>Penjualan Besok</span><span class="cat">Penjualan</span><span class="amt pos mono">+920.000</span></div>
+      <div class="lc-total">
+        <span class="lbl">Saldo Berjalan</span>
+        <span class="val mono">Rp1.520.000</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ========== PROBLEM ========== -->
+<section class="problem">
+  <div class="wrap">
+    <div class="problem-grid">
+      <div class="reveal">
+        <span class="eyebrow">Masalah yang mungkin kamu rasakan</span>
+        <h2 style="margin-top:14px;">Omzet Jalan Terus, Tapi Kok Nggak Kerasa Untungnya?</h2>
+        <div class="problem-copy" style="margin-top:20px;">
+          <p>Bayangkan uang tokomu dan uang pribadimu itu dua ember yang berbeda isinya. Begitu keduanya kecampur jadi satu, kamu nggak akan pernah tahu lagi mana yang benar-benar sisa hasil jualan, dan mana yang diam-diam sudah terpakai buat kebutuhan rumah.</p>
+          <p>Itu sebabnya banyak pemilik usaha merasa "kerja terus tapi duitnya nggak kelihatan" — bukan karena bisnisnya jelek, tapi karena nggak ada sistem yang memisahkan dan mencatatnya.</p>
+        </div>
+        <div class="bridge-line">Kalau salah satu di sebelah kanan terasa related, paket ini dibuat buat kamu.</div>
+      </div>
+
+      <div class="symptom-list reveal">
+        <div class="symptom">
+          <span class="ico">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10h16M4 14h10"/><circle cx="18" cy="17" r="3"/></svg>
+          </span>
+          <p>Uang dompet pribadi &amp; uang toko masih campur aduk di satu rekening yang sama.</p>
+        </div>
+        <div class="symptom">
+          <span class="ico">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M17 7h4v4"/></svg>
+          </span>
+          <p>Omzet kelihatan gede, tapi pas dicek saldo rekening tetap saja tipis.</p>
+        </div>
+        <div class="symptom">
+          <span class="ico">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>
+          </span>
+          <p>Nggak pernah benar-benar tahu bulan ini bisnismu untung atau rugi.</p>
+        </div>
+        <div class="symptom">
+          <span class="ico">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2l8 4v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6l8-4z"/></svg>
+          </span>
+          <p>Dana darurat buat bisnis? Belum kepikiran sama sekali sampai sekarang.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== CALCULATOR (signature) ========== -->
+<section class="calc-section">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Coba dulu sebelum beli</span>
+      <h2>Kalkulator Laba Bersih — Cek Kesehatan Bisnismu 30 Detik</h2>
+      <p class="lead">Ini rumus paling penting dari Modul 4: Laporan Laba Rugi. Masukkan angka bisnismu bulan ini, lihat sendiri hasilnya.</p>
+    </div>
+
+    <div class="calc-box reveal">
+      <div class="calc-inputs">
+        <h3>Masukkan Angka Bisnismu</h3>
+        <p class="calc-hint">Pakai data 1 bulan terakhir. Nggak perlu presisi, kira-kira saja dulu.</p>
+
+        <div class="field">
+          <label for="inOmzet">Total Pendapatan (Omzet Kotor)</label>
+          <div class="input-wrap">
+            <span class="prefix">Rp</span>
+            <input type="text" inputmode="numeric" id="inOmzet" value="8.000.000">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="inHpp">HPP (Modal Bahan / Kulakan)</label>
+          <div class="input-wrap">
+            <span class="prefix">Rp</span>
+            <input type="text" inputmode="numeric" id="inHpp" value="3.000.000">
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="inBiaya">Biaya Operasional</label>
+          <div class="input-wrap">
+            <span class="prefix">Rp</span>
+            <input type="text" inputmode="numeric" id="inBiaya" value="3.000.000">
+          </div>
+          <p class="field-note">Termasuk sewa, listrik, gaji karyawan — dan gaji kamu sendiri sebagai pemilik.</p>
+        </div>
+      </div>
+
+      <div class="calc-result">
+        <div class="result-row">
+          <span class="rl">Laba Kotor (Omzet − HPP)</span>
+          <span class="rv mono" id="outKotor">Rp5.000.000</span>
+        </div>
+        <div class="result-row main">
+          <span class="rl">Laba Bersih Riil</span>
+          <span class="rv mono" id="outBersih">Rp2.000.000</span>
+        </div>
+        <div class="result-row">
+          <span class="rl">Margin Bersih</span>
+          <span class="rv mono" id="outMargin">25.0%</span>
+        </div>
+        <div class="status-badge" id="statusBadge">SEHAT SEKALI!</div>
+      </div>
+    </div>
+
+    <p class="calc-footnote reveal">Ini baru hitungan manual. Di dalam paket, semua ini <strong>sudah otomatis</strong> di Template 4 — kamu tinggal input transaksi harian, sisanya kehitung sendiri.</p>
+  </div>
+</section>
+
+<!-- ========== WHAT'S INSIDE ========== -->
+<section id="isi-paket">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Isi paket lengkap</span>
+      <h2>1 Ebook + 5 Template Excel + Panduan Visual</h2>
+      <p class="lead">Delapan file yang saling terhubung sebagai satu sistem — bukan file-file terpisah yang bikin bingung mulai dari mana.</p>
+    </div>
+
+    <div class="inside-grid">
+      <div class="inside-card reveal">
+        <div class="inside-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v18H6.5A2.5 2.5 0 0 1 4 17.5v-13z"/><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20"/></svg></div>
+        <h3>Ebook Utama</h3>
+        <p>6 modul lengkap — dari mindset pisah uang sampai dana darurat, ditulis pakai bahasa sehari-hari.</p>
+        <span class="tag">PDF</span>
+      </div>
+      <div class="inside-card reveal">
+        <div class="inside-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg></div>
+        <h3>Template 1: Pencatatan Transaksi Terpisah</h3>
+        <p>Langkah pertama: mulai pisahkan arus uang pribadi dan uang bisnis dari hari ini.</p>
+        <span class="tag">XLSX</span>
+      </div>
+      <div class="inside-card reveal">
+        <div class="inside-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12c3-6 6 6 9 0s6-6 9 0"/></svg></div>
+        <h3>Template 2: Laporan Arus Kas Harian &amp; Bulanan</h3>
+        <p>Pantau uang masuk-keluar otomatis, lengkap dengan kategori pengeluaran.</p>
+        <span class="tag">XLSX</span>
+      </div>
+      <div class="inside-card reveal">
+        <div class="inside-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h.01M12 8h.01M16 8h.01M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01"/></svg></div>
+        <h3>Template 3: Budgeting Bulanan Otomatis</h3>
+        <p>Rencanakan pengeluaran bulan depan sebelum uangnya keburu habis.</p>
+        <span class="tag">XLSX</span>
+      </div>
+      <div class="inside-card reveal">
+        <div class="inside-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg></div>
+        <h3>Template 4: Laporan Laba Rugi Otomatis</h3>
+        <p>Tahu laba bersih &amp; margin bisnismu yang sebenarnya, otomatis terhitung.</p>
+        <span class="tag">XLSX</span>
+      </div>
+      <div class="inside-card reveal">
+        <div class="inside-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4v6c0 5-3.5 8-8 10-4.5-2-8-5-8-10V6l8-4z"/></svg></div>
+        <h3>Template 5: Target Dana Darurat</h3>
+        <p>Hitung berapa lama &amp; berapa yang harus ditabung sesuai profil bisnismu.</p>
+        <span class="tag">XLSX</span>
+      </div>
+      <div class="inside-card reveal">
+        <div class="inside-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg></div>
+        <h3>Screenshot Tutorial</h3>
+        <p>Panduan visual step-by-step buat pemula — tinggal ikutin gambarnya.</p>
+        <span class="tag">PDF</span>
+      </div>
+      <div class="inside-card reveal">
+        <div class="inside-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v3h6V3M8 11h8M8 15h5"/></svg></div>
+        <h3>Cheat Sheet</h3>
+        <p>Ringkasan semua rumus penting dalam 1-2 halaman, siap dicetak dan ditempel.</p>
+        <span class="tag">PDF</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== ROADMAP ========== -->
+<section class="roadmap">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Gimana cara belajarnya</span>
+      <h2>6 Langkah, Masing-Masing 15–20 Menit</h2>
+      <p class="lead">Bukan buku tebal yang bikin pusing. Ikutin urutan ini dari atas ke bawah.</p>
+    </div>
+
+    <div class="road-list">
+      <div class="road-item reveal">
+        <div class="road-num">0</div>
+        <h3>Orientasi Sistem</h3>
+        <div class="road-meta">± 20 menit</div>
+        <p>Pahami gambaran besar &amp; glossary istilah keuangan dasar sebelum mulai praktik.</p>
+      </div>
+      <div class="road-item reveal">
+        <div class="road-num">1</div>
+        <h3>Pisah Uang Pribadi &amp; Bisnis</h3>
+        <div class="road-meta">± 20 menit</div>
+        <p>Buka rekening khusus bisnis, tetapkan gaji diri sendiri, alihkan QRIS &amp; marketplace.</p>
+        <span class="road-template">→ Isi Template 1</span>
+      </div>
+      <div class="road-item reveal">
+        <div class="road-num">2</div>
+        <h3>Catat Cashflow Harian</h3>
+        <div class="road-meta">± 20 menit</div>
+        <p>Rutinitas 10 menit tiap malam supaya nggak ada uang yang "bocor halus" tanpa disadari.</p>
+        <span class="road-template">→ Isi Template 2</span>
+      </div>
+      <div class="road-item reveal">
+        <div class="road-num">3</div>
+        <h3>Budgeting Bulanan</h3>
+        <div class="road-meta">± 20 menit</div>
+        <p>Rencanakan pengeluaran bulan depan pakai proyeksi omzet yang konservatif.</p>
+        <span class="road-template">→ Isi Template 3</span>
+      </div>
+      <div class="road-item reveal">
+        <div class="road-num">4</div>
+        <h3>Laporan Laba Rugi</h3>
+        <div class="road-meta">± 20 menit</div>
+        <p>Tahu untung bersih yang sesungguhnya, bukan sekadar tebak-tebakan dari omzet.</p>
+        <span class="road-template">→ Isi Template 4</span>
+      </div>
+      <div class="road-item reveal">
+        <div class="road-num">5</div>
+        <h3>Dana Darurat &amp; Utang</h3>
+        <div class="road-meta">± 20 menit</div>
+        <p>Bangun benteng pertahanan bisnis &amp; strategi melunasi utang secara terencana.</p>
+        <span class="road-template">→ Isi Template 5</span>
+      </div>
+    </div>
+    <p class="roadmap-total reveal">Total waktu buat paham semuanya: ±2 jam. Setelahnya, tinggal 10 menit per hari.</p>
+  </div>
+</section>
+
+<!-- ========== CASE STUDIES ========== -->
+<section>
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Contoh penerapan di dalam ebook</span>
+      <h2>Studi Kasus yang Dibahas Tuntas di Dalam Modul</h2>
+      <p class="lead">Beberapa cerita penerapan sistem ini yang dibahas lengkap di dalam ebook.</p>
+      <p class="case-note">Catatan: studi kasus di bawah adalah contoh penerapan yang dibahas di dalam materi, bukan testimoni pembeli paket ini.</p>
+    </div>
+
+    <div class="case-grid">
+      <div class="case-card reveal">
+        <div class="case-head">
+          <div>
+            <h3>Bu Rini</h3>
+            <div class="loc">Warung Mie Ayam, Bandung</div>
+          </div>
+          <span class="case-omzet mono">~8jt/bln</span>
+        </div>
+        <div class="case-body">
+          <p>Awalnya sering kehabisan modal belanja di pagi hari karena uang toko &amp; pribadi tercampur. Setelah 6 bulan pisah rekening dan menggaji diri sendiri secara konsisten:</p>
+        </div>
+        <div class="case-result">
+          <div class="cr-item"><div class="cr-num mono">Rp1,4jt</div><div class="cr-lbl">Laba bersih/bulan</div></div>
+          <div class="cr-item"><div class="cr-num mono">Rp2jt</div><div class="cr-lbl">Dana cadangan terkumpul</div></div>
+        </div>
+      </div>
+
+      <div class="case-card reveal">
+        <div class="case-head">
+          <div>
+            <h3>Mbak Dina</h3>
+            <div class="loc">Toko Hijab Online, Solo</div>
+          </div>
+          <span class="case-omzet mono">12jt/bln</span>
+        </div>
+        <div class="case-body">
+          <p>Heran tabungan nggak pernah nambah meski omzet lumayan besar. Setelah mencatat cashflow berkategori selama 1 bulan, ketemu "bocor halus" dari biaya iklan &amp; kemasan yang selama ini nggak pernah dihitung.</p>
+        </div>
+        <div class="case-result">
+          <div class="cr-item"><div class="cr-num mono">Rp2,3jt</div><div class="cr-lbl">Bocor halus ketemu/bulan</div></div>
+          <div class="cr-item"><div class="cr-num mono">+Rp1,8jt</div><div class="cr-lbl">Laba naik dalam 2 bulan</div></div>
+        </div>
+      </div>
+
+      <div class="case-card reveal">
+        <div class="case-head">
+          <div>
+            <h3>Pak Hendra</h3>
+            <div class="loc">Toko Kelontong, Semarang</div>
+          </div>
+          <span class="case-omzet mono">40jt/bln</span>
+        </div>
+        <div class="case-body">
+          <p>Merasa omzetnya sudah besar, tapi belum pernah menghitung laba bersih riil termasuk gaji sendiri sebagai biaya. Setelah dihitung pakai rumus Modul 4:</p>
+        </div>
+        <div class="case-result">
+          <div class="cr-item"><div class="cr-num mono">Rp4,25jt</div><div class="cr-lbl">Laba bersih riil</div></div>
+          <div class="cr-item"><div class="cr-num mono">10,6%</div><div class="cr-lbl">Margin — zona Cukup Sehat</div></div>
+        </div>
+      </div>
+
+      <div class="case-card reveal">
+        <div class="case-head">
+          <div>
+            <h3>Pak Budi</h3>
+            <div class="loc">Toko Kelontong, Surabaya</div>
+          </div>
+          <span class="case-omzet mono">Rp6jt/bln pengeluaran</span>
+        </div>
+        <div class="case-body">
+          <p>Menyisihkan Rp50.000 setiap hari ke rekening tanpa ATM khusus dana darurat. Saat mesin kasir rusak mendadak, dia bisa menanganinya tanpa berutang ke siapa pun.</p>
+        </div>
+        <div class="case-result">
+          <div class="cr-item"><div class="cr-num mono">Rp18jt</div><div class="cr-lbl">Target dana darurat tercapai</div></div>
+          <div class="cr-item"><div class="cr-num mono">1 tahun</div><div class="cr-lbl">Waktu pencapaian</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== PRICING ========== -->
+<section class="pricing">
+  <div class="wrap">
+    <div class="section-head reveal" style="margin-left:auto;margin-right:auto;text-align:center;">
+      <span class="eyebrow" style="color:var(--gold);">Harga promo hari ini</span>
+      <h2 style="color:#fff;">Mulai Rapikan Keuangan Tokomu Sekarang</h2>
+      <p class="lead">Satu kali bayar, akses semua modul, template, dan panduan visual selamanya.</p>
+    </div>
+
+    <div class="price-card reveal">
+      <div class="pc-eyebrow">Paket Lengkap</div>
+      <div class="pc-old">Rp99.000</div>
+      <div class="pc-new">Rp79.000</div>
+
+      <ul class="pc-list">
+        <li><span class="chk">✓</span> Ebook Utama — 6 modul lengkap</li>
+        <li><span class="chk">✓</span> Template 1 — Pencatatan Transaksi Terpisah</li>
+        <li><span class="chk">✓</span> Template 2 — Laporan Arus Kas Harian &amp; Bulanan</li>
+        <li><span class="chk">✓</span> Template 3 — Budgeting Bulanan Otomatis</li>
+        <li><span class="chk">✓</span> Template 4 — Laporan Laba Rugi Otomatis</li>
+        <li><span class="chk">✓</span> Template 5 — Target Dana Darurat</li>
+        <li><span class="chk">✓</span> Screenshot Tutorial bergambar</li>
+        <li><span class="chk">✓</span> Cheat Sheet siap cetak</li>
+      </ul>
+
+      <a class="btn btn-gold btn-block" href="https://lynk.id/gilanganarq" target="_blank" rel="noopener">Pesan Sekarang — Rp79.000</a>
+      <p class="pc-note">Pembayaran aman lewat Lynk.id. File langsung bisa diakses setelah transaksi berhasil.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ========== FAQ ========== -->
+<section>
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Pertanyaan yang sering ditanyakan</span>
+      <h2>Masih Ragu? Mungkin Jawabannya di Sini</h2>
+    </div>
+
+    <div class="faq-list">
+      <div class="faq-item reveal">
+        <button class="faq-q">Aku nggak jago Excel, bisa pakai template ini nggak?<span class="plus"></span></button>
+        <div class="faq-a"><div class="faq-a-inner">Bisa banget. Semua rumus di dalam template sudah otomatis — kamu tinggal input data transaksi, sisanya kehitung sendiri. Ada Screenshot Tutorial yang memandu setiap langkahnya secara visual.</div></div>
+      </div>
+      <div class="faq-item reveal">
+        <button class="faq-q">Bisa dipakai lewat HP?<span class="plus"></span></button>
+        <div class="faq-a"><div class="faq-a-inner">Bisa, lewat aplikasi Excel atau Google Sheets di HP. Cocok buat kamu yang lebih sering pegang ponsel daripada laptop saat closing kas harian.</div></div>
+      </div>
+      <div class="faq-item reveal">
+        <button class="faq-q">Harus baca ebook-nya dulu atau langsung isi template?<span class="plus"></span></button>
+        <div class="faq-a"><div class="faq-a-inner">Disarankan baca Modul 0 &amp; Modul 1 dulu (sekitar 20 menit) sebelum isi Template 1, biar kamu paham konsep di baliknya — bukan cuma isi kolom tanpa ngerti kenapa.</div></div>
+      </div>
+      <div class="faq-item reveal">
+        <button class="faq-q">Berapa lama waktu yang dibutuhkan tiap hari?<span class="plus"></span></button>
+        <div class="faq-a"><div class="faq-a-inner">Sekitar 10 menit setiap malam untuk mencatat transaksi harian, ditambah 20 menit di tanggal 1 tiap bulan untuk rekap dan evaluasi laba rugi.</div></div>
+      </div>
+      <div class="faq-item reveal">
+        <button class="faq-q">Cocok untuk usaha apa saja?<span class="plus"></span></button>
+        <div class="faq-a"><div class="faq-a-inner">Warung/toko fisik, toko online marketplace, usaha jasa (salon, laundry, desain), sampai UMKM skala menengah. Ada rekomendasi rekening dan contoh kasus untuk masing-masing profil bisnis.</div></div>
+      </div>
+      <div class="faq-item reveal">
+        <button class="faq-q">Gimana kalau ada pertanyaan setelah beli?<span class="plus"></span></button>
+        <div class="faq-a"><div class="faq-a-inner">Kamu bisa menghubungi lewat halaman Lynk.id tempat kamu melakukan pemesanan.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== FINAL CTA ========== -->
+<section class="final-cta">
+  <div class="wrap reveal" style="text-align:center;">
+    <span class="eyebrow">Terakhir</span>
+    <h2>Bisnis yang Dicatat Adalah Bisnis yang Dikendalikan Secara Sadar</h2>
+    <p class="sub">Nggak perlu nunggu omzet gede dulu. Sistem ini dirancang buat mulai dari sekarang, dari angka berapa pun.</p>
+    <a class="btn btn-gold" href="https://lynk.id/gilanganarq" target="_blank" rel="noopener" style="background:var(--gold);color:var(--navy-3);">Pesan Sekarang — Rp79.000</a>
+    <div class="fc-price">Promo dari Rp99.000 — harga bisa naik sewaktu-waktu</div>
+  </div>
+</section>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <div><strong>Sistem Pembukuan Simpel untuk UMKM</strong> — Seri Kuasai Keuangan UMKM Indonesia</div>
+    <div class="fcopy">Hak Cipta Dilindungi Undang-Undang</div>
+  </div>
+</footer>
+
+<!-- Sticky mobile CTA -->
+<div class="sticky-bar" id="stickyBar">
+  <div class="sb-price"><span class="old mono">Rp99rb</span><span class="mono">Rp79.000</span></div>
+  <a class="btn btn-gold" href="https://lynk.id/gilanganarq" target="_blank" rel="noopener">Pesan Sekarang</a>
+</div>
+
+<script>
+(function(){
+  // ---- number formatting helpers ----
+  function parseNum(str){
+    return parseInt(String(str).replace(/[^0-9]/g,''),10) || 0;
+  }
+  function formatThousand(num){
+    return num.toLocaleString('id-ID');
+  }
+  function formatRupiah(num){
+    var sign = num < 0 ? '-' : '';
+    return sign + 'Rp' + formatThousand(Math.abs(Math.round(num)));
+  }
+
+  // live-format the raw number inputs with thousand separators
+  ['inOmzet','inHpp','inBiaya'].forEach(function(id){
+    var el = document.getElementById(id);
+    el.addEventListener('input', function(){
+      var pos = el.selectionStart;
+      var lenBefore = el.value.length;
+      var num = parseNum(el.value);
+      el.value = formatThousand(num);
+      var lenAfter = el.value.length;
+      var newPos = Math.max(0, pos + (lenAfter - lenBefore));
+      el.setSelectionRange(newPos, newPos);
+      calculate();
+    });
+  });
+
+  function calculate(){
+    var omzet = parseNum(document.getElementById('inOmzet').value);
+    var hpp = parseNum(document.getElementById('inHpp').value);
+    var biaya = parseNum(document.getElementById('inBiaya').value);
+
+    var labaKotor = omzet - hpp;
+    var labaBersih = labaKotor - biaya;
+    var margin = omzet > 0 ? (labaBersih / omzet) * 100 : 0;
+
+    document.getElementById('outKotor').textContent = formatRupiah(labaKotor);
+    document.getElementById('outBersih').textContent = formatRupiah(labaBersih);
+    document.getElementById('outMargin').textContent = margin.toFixed(1) + '%';
+
+    var badge = document.getElementById('statusBadge');
+    var text, bg, color;
+    if (labaBersih < 0){
+      text = 'MERUGI — Bisnis Sedang Membakar Uang'; bg = '#F8E9E5'; color = '#8C2E1D';
+    } else if (margin < 5){
+      text = 'KONDISI BAHAYA! Segera Evaluasi Biaya'; bg = '#F8E9E5'; color = '#B5432E';
+    } else if (margin < 10){
+      text = 'WASPADA — Ada Ruang untuk Perbaikan'; bg = '#FCF3E2'; color = '#C68A1F';
+    } else if (margin < 20){
+      text = 'CUKUP SEHAT'; bg = '#E8F3F1'; color = '#125A54';
+    } else {
+      text = 'SEHAT SEKALI!'; bg = '#E7F2EC'; color = '#2E7D5B';
+    }
+    badge.textContent = text;
+    badge.style.background = bg;
+    badge.style.color = color;
+  }
+  calculate();
+
+  // ---- FAQ accordion ----
+  document.querySelectorAll('.faq-item').forEach(function(item){
+    var q = item.querySelector('.faq-q');
+    var a = item.querySelector('.faq-a');
+    q.addEventListener('click', function(){
+      var isOpen = item.classList.contains('open');
+      document.querySelectorAll('.faq-item.open').forEach(function(openItem){
+        if(openItem !== item){
+          openItem.classList.remove('open');
+          openItem.querySelector('.faq-a').style.maxHeight = null;
+        }
+      });
+      if(isOpen){
+        item.classList.remove('open');
+        a.style.maxHeight = null;
+      } else {
+        item.classList.add('open');
+        a.style.maxHeight = a.scrollHeight + 'px';
+      }
+    });
+  });
+
+  // ---- reveal on scroll ----
+  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!reduceMotion && 'IntersectionObserver' in window){
+    var obs = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        if(entry.isIntersecting){
+          entry.target.classList.add('is-visible');
+          obs.unobserve(entry.target);
+        }
+      });
+    }, {threshold:0.12});
+    document.querySelectorAll('.reveal').forEach(function(el){ obs.observe(el); });
+  } else {
+    document.querySelectorAll('.reveal').forEach(function(el){ el.classList.add('is-visible'); });
+  }
+
+  // ---- sticky mobile bar ----
+  var stickyBar = document.getElementById('stickyBar');
+  var heroEl = document.querySelector('.hero');
+  var ticking = false;
+  function updateSticky(){
+    var heroBottom = heroEl.getBoundingClientRect().bottom;
+    if (heroBottom < 0){
+      stickyBar.classList.add('show');
+    } else {
+      stickyBar.classList.remove('show');
+    }
+    ticking = false;
+  }
+  window.addEventListener('scroll', function(){
+    if(!ticking){
+      window.requestAnimationFrame(updateSticky);
+      ticking = true;
+    }
+  });
+  updateSticky();
+})();
+</script>
+
+</body>
+</html>
